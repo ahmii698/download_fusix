@@ -1,4 +1,4 @@
- // src/components/admin/NewAdminPanel.tsx
+// src/components/admin/NewAdminPanel.tsx
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
@@ -13,14 +13,14 @@ import {
 
 // ==================== ALL DATABASE TABLES ====================
 const TABLES = [
-    { name: "banners", icon: <FiImage size={18} />, label: "Banners" },
+  { name: "banners", icon: <FiImage size={18} />, label: "Banners" },
   { name: "blog_posts", icon: <FiBookOpen size={18} />, label: "Blog Posts" },
   { name: "company_info", icon: <FiHome size={18} />, label: "Company Info" },
   { name: "contact_messages", icon: <FiMail size={18} />, label: "Contact Messages" },
   { name: "cta_section", icon: <FiMessageSquare size={18} />, label: "CTA Section" },
   { name: "faqs", icon: <FiHelpCircle size={18} />, label: "FAQs" },
   { name: "features", icon: <FiStar size={18} />, label: "Features" },
-   { name: "hero_section", icon: <FiHeroImage size={18} />, label: "Hero Section" },
+  { name: "hero_section", icon: <FiHeroImage size={18} />, label: "Hero Section" },
   { name: "newsletter_subscribers", icon: <FiNewsletter size={18} />, label: "Newsletter" },
   { name: "pages", icon: <FiFileText size={18} />, label: "Pages" },
   { name: "portfolio", icon: <FiBriefcase size={18} />, label: "Portfolio" },
@@ -49,7 +49,7 @@ export default function NewAdminPanel() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
     window.addEventListener('resize', checkMobile);
     
@@ -83,6 +83,13 @@ export default function NewAdminPanel() {
     t.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleTableSelect = (tableName: string) => {
+    setActiveTable(tableName);
+    if (isMobile) {
+      setSidebarOpen(false);
+    }
+  };
+
   return (
     <div style={{ 
       display: "flex", 
@@ -93,7 +100,7 @@ export default function NewAdminPanel() {
     }}>
       {/* Sidebar */}
       <div style={{
-        width: sidebarOpen ? "280px" : "80px",
+        width: sidebarOpen ? (isMobile ? "260px" : "280px") : (isMobile ? "0px" : "72px"),
         background: "#111111",
         color: "#ffffff",
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
@@ -102,48 +109,53 @@ export default function NewAdminPanel() {
         borderRight: "1px solid #222222",
         position: "relative",
         zIndex: 50,
-        flexShrink: 0
+        flexShrink: 0,
+        overflowX: "hidden",
+        boxShadow: sidebarOpen && isMobile ? "0 0 20px rgba(0,0,0,0.5)" : "none"
       }}>
+        {/* Mobile Overlay */}
+        {isMobile && sidebarOpen && (
+          <div 
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: "rgba(0,0,0,0.5)",
+              zIndex: -1
+            }}
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
         {/* Sidebar Header */}
         <div style={{
-          padding: sidebarOpen ? "28px 24px" : "20px 0",
+          padding: sidebarOpen ? "16px 16px" : "16px 0",
           borderBottom: "1px solid #222222",
           display: "flex",
           alignItems: "center",
           justifyContent: sidebarOpen ? "space-between" : "center",
-          height: "80px"
+          minHeight: "60px"
         }}>
           {sidebarOpen ? (
             <>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <div style={{
-                  width: "40px",
-                  height: "40px",
+                  width: "36px",
+                  height: "36px",
                   background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                  borderRadius: "12px",
+                  borderRadius: "10px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: "18px",
+                  fontSize: "16px",
                   fontWeight: "700",
-                  color: "#ffffff",
-                  boxShadow: "0 4px 15px rgba(102, 126, 234, 0.4)"
+                  color: "#ffffff"
                 }}>A</div>
                 <div>
-                  <span style={{ 
-                    fontSize: "17px", 
-                    fontWeight: "700", 
-                    color: "#ffffff",
-                    letterSpacing: "-0.5px"
-                  }}>Admin</span>
-                  <p style={{ 
-                    margin: "2px 0 0", 
-                    fontSize: "10px", 
-                    color: "#888888", 
-                    letterSpacing: "1px",
-                    textTransform: "uppercase",
-                    fontWeight: "600"
-                  }}>Dashboard</p>
+                  <span style={{ fontSize: isMobile ? "15px" : "16px", fontWeight: "700", color: "#ffffff" }}>Admin</span>
+                  <p style={{ margin: "2px 0 0", fontSize: "9px", color: "#888888" }}>Dashboard</p>
                 </div>
               </div>
               <button 
@@ -153,27 +165,15 @@ export default function NewAdminPanel() {
                   border: "none",
                   color: "#666666",
                   cursor: "pointer",
-                  fontSize: "14px",
-                  width: "32px",
-                  height: "32px",
-                  borderRadius: "8px",
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "6px",
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
-                  transition: "all 0.2s"
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#222222";
-                  e.currentTarget.style.color = "#ffffff";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "#666666";
+                  justifyContent: "center"
                 }}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/>
-                </svg>
+                <FiChevronLeft size={16} />
               </button>
             </>
           ) : (
@@ -184,74 +184,40 @@ export default function NewAdminPanel() {
                 border: "none",
                 color: "#666666",
                 cursor: "pointer",
-                fontSize: "16px",
-                width: "40px",
-                height: "40px",
-                borderRadius: "10px",
+                width: "36px",
+                height: "36px",
+                borderRadius: "8px",
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                transition: "all 0.2s"
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#222222";
-                e.currentTarget.style.color = "#ffffff";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "transparent";
-                e.currentTarget.style.color = "#666666";
+                justifyContent: "center"
               }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
-              </svg>
+              <FiChevronRight size={18} />
             </button>
           )}
         </div>
 
         {/* Search Bar */}
         {sidebarOpen && (
-          <div style={{ padding: "20px 20px 12px" }}>
+          <div style={{ padding: "16px 16px 12px" }}>
             <div style={{ position: "relative" }}>
               <input
                 type="text"
-                placeholder="Search modules..."
+                placeholder="Search..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 style={{
                   width: "100%",
-                  padding: "10px 12px 10px 36px",
+                  padding: "8px 8px 8px 32px",
                   background: "#1a1a1a",
                   border: "1px solid #222222",
-                  borderRadius: "10px",
+                  borderRadius: "8px",
                   color: "#ffffff",
-                  fontSize: "13px",
-                  outline: "none",
-                  transition: "all 0.2s",
-                  fontWeight: "400"
-                }}
-                onFocus={(e) => {
-                  e.target.style.borderColor = "#667eea";
-                  e.target.style.background = "#222222";
-                }}
-                onBlur={(e) => {
-                  e.target.style.borderColor = "#222222";
-                  e.target.style.background = "#1a1a1a";
+                  fontSize: "12px",
+                  outline: "none"
                 }}
               />
-              <span style={{ 
-                position: "absolute", 
-                left: "12px", 
-                top: "50%", 
-                transform: "translateY(-50%)",
-                color: "#555555", 
-                fontSize: "14px" 
-              }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8"/>
-                  <path d="M21 21l-4.35-4.35"/>
-                </svg>
-              </span>
+              <FiSearch size={12} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#555555" }} />
             </div>
           </div>
         )}
@@ -260,18 +226,16 @@ export default function NewAdminPanel() {
         <div style={{
           flex: 1,
           overflowY: "auto",
-          padding: sidebarOpen ? "8px 12px" : "8px 8px",
-          scrollbarWidth: "thin",
-          scrollbarColor: "#333333 transparent"
+          padding: sidebarOpen ? "8px 12px" : "8px 4px"
         }}>
           {sidebarOpen && (
             <div style={{
-              fontSize: "10px",
-              fontWeight: "700",
+              fontSize: "9px",
+              fontWeight: "600",
               textTransform: "uppercase",
-              letterSpacing: "1.5px",
+              letterSpacing: "1px",
               color: "#555555",
-              margin: "16px 8px 12px",
+              margin: "12px 8px 8px",
               paddingLeft: "4px"
             }}>
               Modules
@@ -283,65 +247,27 @@ export default function NewAdminPanel() {
             return (
               <div
                 key={table.name}
-                onClick={() => setActiveTable(table.name)}
+                onClick={() => handleTableSelect(table.name)}
                 style={{
-                  padding: sidebarOpen ? "10px 14px" : "12px 0",
-                  marginBottom: "4px",
-                  background: isActive ? "linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%)" : "transparent",
-                  borderRadius: "10px",
+                  padding: sidebarOpen ? "8px 12px" : "10px 0",
+                  marginBottom: "2px",
+                  background: isActive ? "rgba(102, 126, 234, 0.15)" : "transparent",
+                  borderRadius: "8px",
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: sidebarOpen ? "flex-start" : "center",
                   color: isActive ? "#667eea" : "#888888",
                   border: isActive ? "1px solid rgba(102, 126, 234, 0.3)" : "1px solid transparent",
-                  transition: "all 0.2s ease",
-                  position: "relative",
-                  overflow: "hidden"
+                  transition: "all 0.2s"
                 }}
                 title={!sidebarOpen ? table.label : ""}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.background = "#1a1a1a";
-                    e.currentTarget.style.color = "#ffffff";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.color = "#888888";
-                  }
-                }}
               >
-                {isActive && (
-                  <div style={{
-                    position: "absolute",
-                    left: 0,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    width: "3px",
-                    height: "20px",
-                    background: "linear-gradient(180deg, #667eea 0%, #764ba2 100%)",
-                    borderRadius: "0 3px 3px 0"
-                  }}/>
-                )}
-                
-                <span style={{ 
-                  fontSize: "18px", 
-                  marginRight: sidebarOpen ? "12px" : 0,
-                  filter: isActive ? "drop-shadow(0 0 8px rgba(102, 126, 234, 0.5))" : "none",
-                  transition: "all 0.2s"
-                }}>
+                <span style={{ fontSize: "16px", marginRight: sidebarOpen ? "10px" : 0 }}>
                   {table.icon}
                 </span>
-                
                 {sidebarOpen && (
-                  <span style={{ 
-                    flex: 1, 
-                    fontSize: "13px", 
-                    fontWeight: isActive ? "600" : "500",
-                    letterSpacing: "-0.2px"
-                  }}>
+                  <span style={{ fontSize: "12px", fontWeight: isActive ? "600" : "500" }}>
                     {table.label}
                   </span>
                 )}
@@ -351,44 +277,26 @@ export default function NewAdminPanel() {
         </div>
 
         {/* Logout Button */}
-        <div style={{ 
-          padding: sidebarOpen ? "20px" : "16px 12px", 
-          borderTop: "1px solid #222222",
-          background: "#0f0f0f"
-        }}>
+        <div style={{ padding: sidebarOpen ? "16px" : "12px", borderTop: "1px solid #222222", background: "#0f0f0f" }}>
           <button
             onClick={logout}
             style={{
               width: "100%",
-              padding: "12px",
+              padding: "10px",
               background: "transparent",
               color: "#ff6b6b",
               border: "1px solid #333333",
-              borderRadius: "10px",
+              borderRadius: "8px",
               cursor: "pointer",
-              fontSize: "13px",
-              fontWeight: "600",
+              fontSize: "12px",
+              fontWeight: "500",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: "8px",
-              transition: "all 0.2s",
-              letterSpacing: "-0.2px"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "rgba(255, 107, 107, 0.1)";
-              e.currentTarget.style.borderColor = "rgba(255, 107, 107, 0.3)";
-              e.currentTarget.style.transform = "translateY(-1px)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "transparent";
-              e.currentTarget.style.borderColor = "#333333";
-              e.currentTarget.style.transform = "translateY(0)";
+              gap: "6px"
             }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
-            </svg>
+            <FiLogOut size={14} />
             {sidebarOpen && "Logout"}
           </button>
         </div>
@@ -400,62 +308,63 @@ export default function NewAdminPanel() {
         display: "flex", 
         flexDirection: "column", 
         background: "#0a0a0a",
-        overflow: "hidden",
-        position: "relative"
+        overflow: "hidden"
       }}>
-        {/* Background Gradient Effect */}
-        <div style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: "400px",
-          background: "radial-gradient(ellipse at top, rgba(102, 126, 234, 0.08) 0%, transparent 70%)",
-          pointerEvents: "none"
-        }}/>
-
         {/* Top Bar */}
         <div style={{
-          background: "rgba(17, 17, 17, 0.8)",
+          background: "rgba(17, 17, 17, 0.95)",
           backdropFilter: "blur(20px)",
-          padding: "20px 32px",
+          padding: isMobile ? "12px 16px" : "16px 24px",
           borderBottom: "1px solid #222222",
           display: "flex",
+          flexDirection: isMobile ? "column" : "row",
           justifyContent: "space-between",
-          alignItems: "center",
-          position: "relative",
-          zIndex: 10
+          alignItems: isMobile ? "flex-start" : "center",
+          gap: isMobile ? "12px" : "0"
         }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            {isMobile && !sidebarOpen && (
+              <button
+                onClick={() => setSidebarOpen(true)}
+                style={{
+                  background: "#1a1a1a",
+                  border: "1px solid #333333",
+                  borderRadius: "8px",
+                  width: "36px",
+                  height: "36px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  color: "#888888"
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="3" y1="12" x2="21" y2="12"/>
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+              </button>
+            )}
+            
             <div style={{
-              width: "48px",
-              height: "48px",
+              width: isMobile ? "36px" : "44px",
+              height: isMobile ? "36px" : "44px",
               background: "linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%)",
-              borderRadius: "12px",
+              borderRadius: "10px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               border: "1px solid rgba(102, 126, 234, 0.3)",
-              fontSize: "24px"
+              fontSize: isMobile ? "18px" : "22px"
             }}>
               {activeTableData?.icon}
             </div>
             <div>
-              <h1 style={{ 
-                margin: 0,
-                fontSize: "24px",
-                fontWeight: "700",
-                color: "#ffffff",
-                letterSpacing: "-0.5px"
-              }}>
+              <h1 style={{ margin: 0, fontSize: isMobile ? "18px" : "22px", fontWeight: "700", color: "#ffffff" }}>
                 {activeTableData?.label}
               </h1>
-              <p style={{
-                margin: "4px 0 0",
-                color: "#666666",
-                fontSize: "13px",
-                fontWeight: "500"
-              }}>
+              <p style={{ margin: "2px 0 0", color: "#666666", fontSize: isMobile ? "10px" : "12px" }}>
                 Manage {activeTableData?.label.toLowerCase()} records
               </p>
             </div>
@@ -464,38 +373,30 @@ export default function NewAdminPanel() {
           <div style={{
             display: "flex",
             alignItems: "center",
-            gap: "16px",
-            padding: "8px 16px",
+            gap: "10px",
+            padding: isMobile ? "6px 10px" : "6px 12px",
             background: "#1a1a1a",
-            borderRadius: "12px",
+            borderRadius: "10px",
             border: "1px solid #222222"
           }}>
             <div style={{
-              width: "36px",
-              height: "36px",
+              width: isMobile ? "28px" : "32px",
+              height: isMobile ? "28px" : "32px",
               background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
               borderRadius: "50%",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "14px",
+              fontSize: isMobile ? "11px" : "12px",
               fontWeight: "600",
               color: "#ffffff"
             }}>
               {user?.name?.charAt(0) || 'A'}
             </div>
-            {sidebarOpen && (
+            {!isMobile && (
               <div>
-                <div style={{
-                  fontSize: "14px",
-                  fontWeight: "600",
-                  color: "#ffffff"
-                }}>{user?.name || 'Admin User'}</div>
-                <div style={{
-                  fontSize: "11px",
-                  color: "#667eea",
-                  fontWeight: "500"
-                }}>Super Admin</div>
+                <div style={{ fontSize: "13px", fontWeight: "600", color: "#ffffff" }}>{user?.name || 'Admin User'}</div>
+                <div style={{ fontSize: "10px", color: "#667eea" }}>Super Admin</div>
               </div>
             )}
           </div>
@@ -504,20 +405,18 @@ export default function NewAdminPanel() {
         {/* Content Area */}
         <div style={{ 
           flex: 1, 
-          padding: "24px 32px", 
-          overflowY: "auto",
-          position: "relative",
-          zIndex: 5
+          padding: isMobile ? "12px" : "20px 24px", 
+          overflowY: "auto"
         }}>
-          <DataTable table={activeTable} />
+          <DataTable table={activeTable} isMobile={isMobile} />
         </div>
       </div>
     </div>
   );
 }
 
-// ==================== DATA TABLE COMPONENT WITH IMAGE UPLOAD & EMAIL REPLY ====================
-const DataTable = ({ table }: { table: string }) => {
+// ==================== DATA TABLE COMPONENT (FIXED SCROLL) ====================
+const DataTable = ({ table, isMobile }: { table: string; isMobile: boolean }) => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -530,11 +429,10 @@ const DataTable = ({ table }: { table: string }) => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [selectedEmail, setSelectedEmail] = useState({ to: '', name: '', subject: '', message: '', type: '' });
   const [uploadingImage, setUploadingImage] = useState(false);
-  const rowsPerPage = 10;
+  const rowsPerPage = isMobile ? 8 : 12;
 
   const API_URL = 'http://localhost:8000/api';
 
-  // Image Upload Function
   const uploadImage = async (file: File): Promise<string | null> => {
     const formData = new FormData();
     formData.append('image', file);
@@ -543,16 +441,12 @@ const DataTable = ({ table }: { table: string }) => {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${API_URL}/upload.php`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
+        headers: { 'Authorization': `Bearer ${token}` },
         body: formData
       });
       
       const result = await response.json();
-      if (result.success) {
-        return result.url;
-      }
+      if (result.success) return result.url;
       return null;
     } catch (error) {
       console.error('Upload error:', error);
@@ -691,7 +585,6 @@ const DataTable = ({ table }: { table: string }) => {
     }
   };
 
-  // Email Reply Handler - Works for both Plan Purchases and Appointments
   const handleEmailReply = (row: any, type: 'plan' | 'appointment') => {
     let email = '';
     let name = '';
@@ -778,42 +671,38 @@ const DataTable = ({ table }: { table: string }) => {
     return key.includes('image') || key.includes('img') || key.includes('photo') || key.includes('icon');
   };
 
-  // Check if current table has email fields
   const hasEmailField = (row: any) => {
     return row.email || row.customer_email;
   };
 
-  const getCustomerName = (row: any) => {
-    return row.full_name || row.name || row.customer_name || 'Customer';
+  // ALL COLUMNS VISIBLE - Mobile par bhi saare columns dikhenge
+  const getAllColumns = (row: any) => {
+    return Object.entries(row).filter(([key]) => key !== 'id');
   };
 
   return (
     <div style={{ 
       background: "#111111", 
-      borderRadius: "16px", 
+      borderRadius: "12px", 
       border: "1px solid #222222",
-      overflow: "hidden",
-      boxShadow: "0 4px 24px rgba(0,0,0,0.4)"
+      overflow: "hidden"
     }}>
       {/* Toast Message */}
       {message && (
         <div style={{
           position: "fixed", 
-          top: "24px", 
-          right: "24px", 
-          padding: "14px 24px",
+          top: "16px", 
+          right: "16px", 
+          padding: "10px 16px",
           background: message.type === 'success' 
             ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" 
             : "linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)",
           color: "#ffffff",
-          borderRadius: "12px", 
+          borderRadius: "8px", 
           zIndex: 1000,
-          fontSize: "14px", 
-          fontWeight: "600",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
-          border: "1px solid rgba(255,255,255,0.1)",
-          backdropFilter: "blur(10px)",
-          animation: "slideIn 0.3s ease"
+          fontSize: isMobile ? "11px" : "12px", 
+          fontWeight: "500",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.3)"
         }}>
           {message.text}
         </div>
@@ -821,87 +710,54 @@ const DataTable = ({ table }: { table: string }) => {
 
       {/* Toolbar */}
       <div style={{ 
-        padding: "24px", 
+        padding: isMobile ? "12px" : "16px", 
         borderBottom: "1px solid #222222",
         display: "flex", 
+        flexDirection: isMobile ? "column" : "row",
         justifyContent: "space-between",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: "16px",
+        alignItems: isMobile ? "stretch" : "center",
+        gap: "12px",
         background: "#0f0f0f"
       }}>
-        <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ position: "relative" }}>
+        <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ position: "relative", flex: isMobile ? 1 : "auto" }}>
             <input
               type="text"
-              placeholder="Search records..."
+              placeholder="Search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               style={{
-                padding: "12px 16px 12px 44px",
+                padding: "8px 8px 8px 32px",
                 background: "#1a1a1a",
                 border: "1px solid #333333",
-                borderRadius: "10px",
-                width: "300px",
-                fontSize: "14px",
+                borderRadius: "8px",
+                width: isMobile ? "100%" : "220px",
+                fontSize: isMobile ? "12px" : "13px",
                 color: "#ffffff",
-                outline: "none",
-                transition: "all 0.2s",
-                fontWeight: "400"
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "#667eea";
-                e.target.style.background = "#222222";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "#333333";
-                e.target.style.background = "#1a1a1a";
+                outline: "none"
               }}
             />
-            <span style={{ 
-              position: "absolute", 
-              left: "16px", 
-              top: "50%", 
-              transform: "translateY(-50%)",
-              color: "#555555", 
-              fontSize: "16px" 
-            }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="8"/>
-                <path d="M21 21l-4.35-4.35"/>
-              </svg>
-            </span>
+            <FiSearch size={12} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#555555" }} />
           </div>
 
           {selectedRows.length > 0 && (
             <button
               onClick={handleBulkDelete}
               style={{
-                padding: "12px 20px",
+                padding: "6px 12px",
                 background: "rgba(255, 107, 107, 0.1)",
                 color: "#ff6b6b",
                 border: "1px solid rgba(255, 107, 107, 0.3)",
-                borderRadius: "10px",
+                borderRadius: "6px",
                 cursor: "pointer",
-                fontSize: "13px",
-                fontWeight: "600",
-                transition: "all 0.2s",
+                fontSize: isMobile ? "11px" : "12px",
+                fontWeight: "500",
                 display: "flex",
                 alignItems: "center",
-                gap: "6px"
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(255, 107, 107, 0.2)";
-                e.currentTarget.style.transform = "translateY(-1px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "rgba(255, 107, 107, 0.1)";
-                e.currentTarget.style.transform = "translateY(0)";
+                gap: "4px"
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-              </svg>
+              <FiTrash2 size={12} />
               Delete ({selectedRows.length})
             </button>
           )}
@@ -909,34 +765,20 @@ const DataTable = ({ table }: { table: string }) => {
           <button 
             onClick={fetchData}
             style={{
-              padding: "12px 20px",
+              padding: "6px 12px",
               background: "#1a1a1a",
               border: "1px solid #333333",
-              borderRadius: "10px",
+              borderRadius: "6px",
               cursor: "pointer",
-              fontSize: "13px",
+              fontSize: isMobile ? "11px" : "12px",
               color: "#888888",
-              fontWeight: "500",
-              transition: "all 0.2s",
               display: "flex",
               alignItems: "center",
-              gap: "6px"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#222222";
-              e.currentTarget.style.color = "#ffffff";
-              e.currentTarget.style.borderColor = "#444444";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#1a1a1a";
-              e.currentTarget.style.color = "#888888";
-              e.currentTarget.style.borderColor = "#333333";
+              gap: "4px"
             }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-            </svg>
-            Refresh
+            <FiRefreshCw size={12} />
+            {!isMobile && "Refresh"}
           </button>
         </div>
 
@@ -954,109 +796,78 @@ const DataTable = ({ table }: { table: string }) => {
             }
           }}
           style={{
-            padding: "12px 28px",
+            padding: isMobile ? "8px 16px" : "10px 20px",
             background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
             color: "#ffffff",
             border: "none",
-            borderRadius: "10px",
+            borderRadius: "8px",
             cursor: "pointer",
-            fontSize: "14px",
-            fontWeight: "600",
-            transition: "all 0.2s",
-            boxShadow: "0 4px 15px rgba(102, 126, 234, 0.4)",
+            fontSize: isMobile ? "12px" : "13px",
+            fontWeight: "500",
             display: "flex",
             alignItems: "center",
-            gap: "8px"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "translateY(-2px)";
-            e.currentTarget.style.boxShadow = "0 6px 20px rgba(102, 126, 234, 0.6)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "translateY(0)";
-            e.currentTarget.style.boxShadow = "0 4px 15px rgba(102, 126, 234, 0.4)";
+            justifyContent: "center",
+            gap: "6px"
           }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-          Add New Record
+          <FiPlus size={14} />
+          {isMobile ? "Add" : "Add New"}
         </button>
       </div>
 
-      {/* Table */}
-      <div style={{ overflowX: "auto", padding: "0" }}>
+      {/* Table - FIXED: Proper horizontal scroll */}
+      <div style={{ 
+        overflowX: "auto", 
+        WebkitOverflowScrolling: "touch",
+        maxWidth: "100%"
+      }}>
         {loading ? (
-          <div style={{ textAlign: "center", padding: "80px 20px" }}>
+          <div style={{ textAlign: "center", padding: "40px 20px" }}>
             <div style={{
               display: "inline-block",
-              width: "48px",
-              height: "48px",
-              border: "3px solid #222222",
-              borderTop: "3px solid #667eea",
+              width: "32px",
+              height: "32px",
+              border: "2px solid #222222",
+              borderTop: "2px solid #667eea",
               borderRadius: "50%",
               animation: "spin 1s linear infinite"
             }} />
-            <p style={{ marginTop: "20px", color: "#666666", fontSize: "14px", fontWeight: "500" }}>
-              Loading data...
-            </p>
+            <p style={{ marginTop: "12px", color: "#666666", fontSize: "12px" }}>Loading data...</p>
           </div>
         ) : (
           <>
             {paginatedData.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "80px 20px", color: "#555555" }}>
-                <div style={{ 
-                  fontSize: "64px", 
-                  marginBottom: "20px", 
-                  opacity: 0.3,
-                  filter: "grayscale(100%)"
-                }}>📭</div>
-                <p style={{ 
-                  color: "#888888", 
-                  fontSize: "16px",
-                  fontWeight: "500",
-                  marginBottom: "8px"
-                }}>
-                  No records found
-                </p>
-                <p style={{
-                  color: "#555555",
-                  fontSize: "13px"
-                }}>
-                  Try adjusting your search or add a new record
-                </p>
+              <div style={{ textAlign: "center", padding: "40px 20px", color: "#555555" }}>
+                <div style={{ fontSize: "40px", marginBottom: "12px", opacity: 0.3 }}>📭</div>
+                <p style={{ color: "#888888", fontSize: "13px" }}>No records found</p>
               </div>
             ) : (
               <>
-                <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: "0" }}>
+                <table style={{ 
+                  width: "100%", 
+                  borderCollapse: "collapse", 
+                  minWidth: isMobile ? "750px" : "auto",
+                  display: "table"
+                }}>
                   <thead>
                     <tr style={{ background: "#0a0a0a" }}>
-                      <th style={{ 
-                        padding: "16px", 
-                        width: "48px",
-                        borderBottom: "1px solid #222222"
-                      }}>
+                      <th style={{ padding: "10px 8px", width: "36px", borderBottom: "1px solid #222222", position: "sticky", left: 0, background: "#0a0a0a", zIndex: 1 }}>
                         <input
                           type="checkbox"
                           checked={selectedRows.length === paginatedData.length && paginatedData.length > 0}
                           onChange={toggleAllRows}
-                          style={{ 
-                            width: "18px", 
-                            height: "18px", 
-                            cursor: "pointer",
-                            accentColor: "#667eea"
-                          }}
+                          style={{ width: "14px", height: "14px", cursor: "pointer", accentColor: "#667eea" }}
                         />
                       </th>
-                      {data[0] && Object.keys(data[0]).map(key => (
+                      {paginatedData[0] && getAllColumns(paginatedData[0]).map(([key]) => (
                         <th key={key} style={{ 
-                          padding: "16px 14px", 
+                          padding: isMobile ? "8px 6px" : "10px 12px", 
                           textAlign: "left", 
                           fontWeight: "600", 
                           color: "#888888",
-                          fontSize: "11px",
+                          fontSize: isMobile ? "9px" : "10px",
                           textTransform: "uppercase",
-                          letterSpacing: "1px",
+                          letterSpacing: "0.5px",
                           borderBottom: "1px solid #222222",
                           whiteSpace: "nowrap"
                         }}>
@@ -1064,59 +875,38 @@ const DataTable = ({ table }: { table: string }) => {
                         </th>
                       ))}
                       <th style={{ 
-                        padding: "16px", 
+                        padding: isMobile ? "8px 6px" : "10px 12px", 
                         textAlign: "center", 
-                        width: "280px",
-                        borderBottom: "1px solid #222222"
+                        width: isMobile ? "130px" : "180px",
+                        borderBottom: "1px solid #222222",
+                        whiteSpace: "nowrap"
                       }}>
                         Actions
                       </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {paginatedData.map((row, index) => (
+                    {paginatedData.map((row) => (
                       <tr key={row.id} style={{ 
                         background: selectedRows.includes(row.id) ? 'rgba(102, 126, 234, 0.08)' : '#111111',
-                        transition: "all 0.2s ease"
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!selectedRows.includes(row.id)) {
-                          e.currentTarget.style.background = '#1a1a1a';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!selectedRows.includes(row.id)) {
-                          e.currentTarget.style.background = '#111111';
-                        }
+                        borderBottom: "1px solid #1a1a1a"
                       }}>
-                        <td style={{ 
-                          padding: "16px", 
-                          textAlign: "center",
-                          borderBottom: "1px solid #1a1a1a"
-                        }}>
+                        <td style={{ padding: "10px 8px", textAlign: "center", position: "sticky", left: 0, background: selectedRows.includes(row.id) ? 'rgba(102, 126, 234, 0.08)' : '#111111', zIndex: 1 }}>
                           <input
                             type="checkbox"
                             checked={selectedRows.includes(row.id)}
                             onChange={() => toggleRowSelection(row.id)}
-                            style={{ 
-                              width: "18px", 
-                              height: "18px", 
-                              cursor: "pointer",
-                              accentColor: "#667eea"
-                            }}
+                            style={{ width: "14px", height: "14px", cursor: "pointer", accentColor: "#667eea" }}
                           />
                         </td>
-                        {Object.entries(row).map(([key, val], i) => {
+                        {getAllColumns(row).map(([key, val], i) => {
                           const isImage = isImageField(key);
-                          
                           return (
                             <td key={i} style={{ 
-                              padding: "16px 14px", 
+                              padding: isMobile ? "8px 6px" : "10px 12px", 
                               color: "#e0e0e0", 
-                              fontSize: "13px",
-                              fontWeight: "400",
-                              borderBottom: "1px solid #1a1a1a",
-                              maxWidth: "200px",
+                              fontSize: isMobile ? "10px" : "12px",
+                              maxWidth: isMobile ? "150px" : "250px",
                               overflow: "hidden",
                               textOverflow: "ellipsis",
                               whiteSpace: "nowrap"
@@ -1127,146 +917,92 @@ const DataTable = ({ table }: { table: string }) => {
                                     src={val} 
                                     alt={key}
                                     style={{
-                                      width: "40px",
-                                      height: "40px",
+                                      width: "28px",
+                                      height: "28px",
                                       objectFit: "cover",
-                                      borderRadius: "8px",
+                                      borderRadius: "4px",
                                       border: "1px solid #333333"
-                                    }}
-                                    onError={(e) => {
-                                      (e.target as HTMLImageElement).style.display = 'none';
                                     }}
                                   />
                                 ) : (
-                                  <span style={{ fontSize: "28px" }}>{val}</span>
+                                  <span style={{ fontSize: "20px" }}>{val}</span>
                                 )
                               ) : (
                                 <span title={String(val)}>
-                                  {val !== null && val !== undefined ? String(val).substring(0, 50) : '-'}
-                                  {String(val).length > 50 && '...'}
+                                  {val !== null && val !== undefined ? String(val).substring(0, isMobile ? 25 : 60) : '-'}
+                                  {String(val).length > (isMobile ? 25 : 60) && '...'}
                                 </span>
                               )}
-                            </td>
+                              </td>
                           );
                         })}
-                        <td style={{ 
-                          padding: "16px", 
-                          textAlign: "center",
-                          borderBottom: "1px solid #1a1a1a"
-                        }}>
-                          <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
-                            {/* Email Reply Button - Works for Plan Purchases AND Appointments */}
+                        <td style={{ padding: isMobile ? "8px 4px" : "10px 12px", textAlign: "center" }}>
+                          <div style={{ display: "flex", gap: "4px", justifyContent: "center", flexWrap: "wrap" }}>
                             {hasEmailField(row) && (
                               <button
                                 onClick={() => {
-                                  if (table === 'plan_purchases') {
-                                    handleEmailReply(row, 'plan');
-                                  } else if (table === 'appointments') {
-                                    handleEmailReply(row, 'appointment');
-                                  } else {
-                                    // Fallback for any table with email
-                                    handleEmailReply(row, 'plan');
-                                  }
+                                  if (table === 'plan_purchases') handleEmailReply(row, 'plan');
+                                  else if (table === 'appointments') handleEmailReply(row, 'appointment');
+                                  else handleEmailReply(row, 'plan');
                                 }}
                                 style={{
-                                  padding: "8px 14px",
+                                  padding: isMobile ? "4px 8px" : "6px 10px",
                                   background: "rgba(102, 126, 234, 0.15)",
                                   color: "#667eea",
                                   border: "1px solid rgba(102, 126, 234, 0.3)",
-                                  borderRadius: "8px",
+                                  borderRadius: "6px",
                                   cursor: "pointer",
-                                  fontSize: "12px",
-                                  fontWeight: "600",
+                                  fontSize: isMobile ? "9px" : "11px",
                                   display: "flex",
                                   alignItems: "center",
-                                  gap: "6px",
-                                  transition: "all 0.2s"
-                                }}
-                                title="Reply via Email"
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.background = "rgba(102, 126, 234, 0.25)";
-                                  e.currentTarget.style.transform = "translateY(-1px)";
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.background = "rgba(102, 126, 234, 0.15)";
-                                  e.currentTarget.style.transform = "translateY(0)";
+                                  gap: "3px"
                                 }}
                               >
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                                  <polyline points="22,6 12,13 2,6"/>
-                                </svg>
-                                Email Reply
+                                <FiSend size={10} />
+                                {!isMobile && "Reply"}
                               </button>
                             )}
                             
                             <button
                               onClick={() => setEditingRow(row)}
                               style={{
-                                padding: "8px 14px",
+                                padding: isMobile ? "4px 8px" : "6px 10px",
                                 background: "#1a1a1a",
                                 color: "#888888",
                                 border: "1px solid #333333",
-                                borderRadius: "8px",
+                                borderRadius: "6px",
                                 cursor: "pointer",
-                                fontSize: "12px",
-                                fontWeight: "500",
-                                transition: "all 0.2s",
+                                fontSize: isMobile ? "9px" : "11px",
                                 display: "flex",
                                 alignItems: "center",
-                                gap: "6px"
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.background = "#222222";
-                                e.currentTarget.style.color = "#ffffff";
-                                e.currentTarget.style.borderColor = "#444444";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.background = "#1a1a1a";
-                                e.currentTarget.style.color = "#888888";
-                                e.currentTarget.style.borderColor = "#333333";
+                                gap: "3px"
                               }}
                             >
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                              </svg>
-                              Edit
+                              <FiEdit2 size={10} />
+                              {!isMobile && "Edit"}
                             </button>
                             
                             <button
                               onClick={() => handleDelete(row.id)}
                               style={{
-                                padding: "8px 14px",
+                                padding: isMobile ? "4px 8px" : "6px 10px",
                                 background: "transparent",
                                 color: "#ff6b6b",
                                 border: "1px solid rgba(255, 107, 107, 0.3)",
-                                borderRadius: "8px",
+                                borderRadius: "6px",
                                 cursor: "pointer",
-                                fontSize: "12px",
-                                fontWeight: "500",
-                                transition: "all 0.2s",
+                                fontSize: isMobile ? "9px" : "11px",
                                 display: "flex",
                                 alignItems: "center",
-                                gap: "6px"
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.background = "rgba(255, 107, 107, 0.1)";
-                                e.currentTarget.style.transform = "translateY(-1px)";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.background = "transparent";
-                                e.currentTarget.style.transform = "translateY(0)";
+                                gap: "3px"
                               }}
                             >
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                              </svg>
-                              Delete
+                              <FiTrash2 size={10} />
+                              {!isMobile && "Del"}
                             </button>
                           </div>
-                        </td>
-                      </tr>
+                         </td>
+                       </tr>
                     ))}
                   </tbody>
                 </table>
@@ -1277,83 +1013,87 @@ const DataTable = ({ table }: { table: string }) => {
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
-                    gap: "8px",
-                    padding: "24px",
+                    gap: isMobile ? "4px" : "6px",
+                    padding: isMobile ? "12px" : "16px",
                     borderTop: "1px solid #222222",
-                    background: "#0f0f0f"
+                    background: "#0f0f0f",
+                    flexWrap: "wrap"
                   }}>
                     <button
                       onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
                       style={{
-                        padding: "10px 18px",
+                        padding: isMobile ? "6px 10px" : "6px 12px",
                         background: currentPage === 1 ? "#1a1a1a" : "#222222",
                         border: "1px solid #333333",
-                        borderRadius: "10px",
+                        borderRadius: "6px",
                         cursor: currentPage === 1 ? "not-allowed" : "pointer",
                         color: currentPage === 1 ? "#555555" : "#ffffff",
-                        fontSize: "13px",
-                        fontWeight: "500",
-                        transition: "all 0.2s",
+                        fontSize: isMobile ? "10px" : "11px",
                         display: "flex",
                         alignItems: "center",
-                        gap: "6px"
+                        gap: "3px"
                       }}
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M19 12H5M12 19l-7-7 7-7"/>
-                      </svg>
-                      Previous
+                      <FiChevronLeft size={12} />
+                      {!isMobile && "Prev"}
                     </button>
                     
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                        <button
-                          key={page}
-                          onClick={() => setCurrentPage(page)}
-                          style={{
-                            width: "40px",
-                            height: "40px",
-                            background: currentPage === page 
-                              ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" 
-                              : "#1a1a1a",
-                            border: "1px solid " + (currentPage === page ? "transparent" : "#333333"),
-                            borderRadius: "10px",
-                            cursor: "pointer",
-                            color: "#ffffff",
-                            fontSize: "13px",
-                            fontWeight: "600",
-                            transition: "all 0.2s",
-                            boxShadow: currentPage === page ? "0 4px 15px rgba(102, 126, 234, 0.4)" : "none"
-                          }}
-                        >
-                          {page}
-                        </button>
-                      ))}
+                    <div style={{ display: "flex", gap: isMobile ? "3px" : "4px", flexWrap: "wrap", justifyContent: "center" }}>
+                      {Array.from({ length: Math.min(totalPages, isMobile ? 5 : 8) }, (_, i) => {
+                        let pageNum;
+                        if (totalPages <= (isMobile ? 5 : 8)) {
+                          pageNum = i + 1;
+                        } else if (currentPage <= (isMobile ? 3 : 4)) {
+                          pageNum = i + 1;
+                        } else if (currentPage >= totalPages - (isMobile ? 2 : 3)) {
+                          pageNum = totalPages - (isMobile ? 4 : 7) + i;
+                        } else {
+                          pageNum = currentPage - (isMobile ? 2 : 3) + i;
+                        }
+                        if (pageNum < 1 || pageNum > totalPages) return null;
+                        return (
+                          <button
+                            key={pageNum}
+                            onClick={() => setCurrentPage(pageNum)}
+                            style={{
+                              width: isMobile ? "28px" : "32px",
+                              height: isMobile ? "28px" : "32px",
+                              background: currentPage === pageNum 
+                                ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" 
+                                : "#1a1a1a",
+                              border: "1px solid " + (currentPage === pageNum ? "transparent" : "#333333"),
+                              borderRadius: "6px",
+                              cursor: "pointer",
+                              color: "#ffffff",
+                              fontSize: isMobile ? "10px" : "11px",
+                              fontWeight: "500"
+                            }}
+                          >
+                            {pageNum}
+                          </button>
+                        );
+                      })}
                     </div>
                     
                     <button
                       onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                       disabled={currentPage === totalPages}
                       style={{
-                        padding: "10px 18px",
+                        padding: isMobile ? "6px 10px" : "6px 12px",
                         background: currentPage === totalPages ? "#1a1a1a" : "#222222",
                         border: "1px solid #333333",
-                        borderRadius: "10px",
+                        borderRadius: "6px",
                         cursor: currentPage === totalPages ? "not-allowed" : "pointer",
                         color: currentPage === totalPages ? "#555555" : "#ffffff",
-                        fontSize: "13px",
-                        fontWeight: "500",
-                        transition: "all 0.2s",
+                        fontSize: isMobile ? "10px" : "11px",
                         display: "flex",
                         alignItems: "center",
-                        gap: "6px"
+                        gap: "3px"
                       }}
                     >
-                      Next
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                      </svg>
+                      {!isMobile && "Next"}
+                      <FiChevronRight size={12} />
                     </button>
                   </div>
                 )}
@@ -1363,7 +1103,7 @@ const DataTable = ({ table }: { table: string }) => {
         )}
       </div>
 
-      {/* Email Reply Modal - Works for Both */}
+      {/* Modals */}
       {showEmailModal && (
         <EmailReplyModal
           email={selectedEmail.to}
@@ -1372,55 +1112,35 @@ const DataTable = ({ table }: { table: string }) => {
           defaultMessage={selectedEmail.message}
           onClose={() => setShowEmailModal(false)}
           onSend={handleSendEmail}
+          isMobile={isMobile}
         />
       )}
 
-      {/* Edit Modal with Image Upload */}
       {editingRow && (
         <Modal
           title="Edit Record"
           onClose={() => setEditingRow(null)}
           onSubmit={handleUpdate}
+          isMobile={isMobile}
         >
           {Object.keys(editingRow).map(key => {
             if (key === 'id' || key === 'created_at' || key === 'updated_at') return null;
             const isImage = isImageField(key);
             
             return (
-              <div key={key} style={{ marginBottom: "20px" }}>
-                <label style={{ 
-                  display: "block", 
-                  marginBottom: "8px", 
-                  fontSize: "12px", 
-                  color: "#888888",
-                  fontWeight: "600",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px"
-                }}>
+              <div key={key} style={{ marginBottom: "12px" }}>
+                <label style={{ display: "block", marginBottom: "4px", fontSize: isMobile ? "10px" : "11px", color: "#888888", fontWeight: "500" }}>
                   {formatLabel(key)}
                 </label>
                 
                 {isImage ? (
                   <div>
                     {editingRow[key] && (
-                      <div style={{ marginBottom: "12px" }}>
+                      <div style={{ marginBottom: "8px" }}>
                         {editingRow[key].startsWith('http') || editingRow[key].startsWith('/') || editingRow[key].startsWith('uploads/') ? (
-                          <img 
-                            src={editingRow[key]} 
-                            alt={key}
-                            style={{
-                              width: "80px",
-                              height: "80px",
-                              objectFit: "cover",
-                              borderRadius: "12px",
-                              border: "2px solid #333333"
-                            }}
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = 'none';
-                            }}
-                          />
+                          <img src={editingRow[key]} alt={key} style={{ width: "50px", height: "50px", objectFit: "cover", borderRadius: "8px", border: "1px solid #333333" }} />
                         ) : (
-                          <span style={{ fontSize: "48px" }}>{editingRow[key]}</span>
+                          <span style={{ fontSize: "32px" }}>{editingRow[key]}</span>
                         )}
                       </div>
                     )}
@@ -1428,41 +1148,14 @@ const DataTable = ({ table }: { table: string }) => {
                       type="file"
                       accept="image/*"
                       onChange={(e) => handleImageUpload(e, false, key)}
-                      style={{
-                        width: "100%",
-                        padding: "10px",
-                        background: "#1a1a1a",
-                        border: "1px solid #333333",
-                        borderRadius: "10px",
-                        color: "#ffffff",
-                        fontSize: "13px",
-                        marginBottom: "10px"
-                      }}
+                      style={{ width: "100%", padding: "6px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "6px", color: "#ffffff", fontSize: isMobile ? "11px" : "12px", marginBottom: "6px" }}
                     />
                     <input
                       type="text"
                       value={editingRow[key] || ''}
                       onChange={(e) => setEditingRow({ ...editingRow, [key]: e.target.value })}
                       placeholder="Or enter image URL / emoji"
-                      style={{
-                        width: "100%",
-                        padding: "12px 14px",
-                        background: "#1a1a1a",
-                        border: "1px solid #333333",
-                        borderRadius: "10px",
-                        fontSize: "14px",
-                        color: "#ffffff",
-                        outline: "none",
-                        transition: "all 0.2s"
-                      }}
-                      onFocus={(e) => {
-                        e.target.style.borderColor = "#667eea";
-                        e.target.style.background = "#222222";
-                      }}
-                      onBlur={(e) => {
-                        e.target.style.borderColor = "#333333";
-                        e.target.style.background = "#1a1a1a";
-                      }}
+                      style={{ width: "100%", padding: "8px 10px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "6px", fontSize: isMobile ? "11px" : "12px", color: "#ffffff", outline: "none" }}
                     />
                   </div>
                 ) : (
@@ -1470,25 +1163,7 @@ const DataTable = ({ table }: { table: string }) => {
                     type="text"
                     value={editingRow[key] || ''}
                     onChange={(e) => setEditingRow({ ...editingRow, [key]: e.target.value })}
-                    style={{
-                      width: "100%",
-                      padding: "12px 14px",
-                      background: "#1a1a1a",
-                      border: "1px solid #333333",
-                      borderRadius: "10px",
-                      fontSize: "14px",
-                      color: "#ffffff",
-                      outline: "none",
-                      transition: "all 0.2s"
-                    }}
-                    onFocus={(e) => {
-                      e.target.style.borderColor = "#667eea";
-                      e.target.style.background = "#222222";
-                    }}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = "#333333";
-                      e.target.style.background = "#1a1a1a";
-                    }}
+                    style={{ width: "100%", padding: "8px 10px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "6px", fontSize: isMobile ? "11px" : "12px", color: "#ffffff", outline: "none" }}
                   />
                 )}
               </div>
@@ -1497,27 +1172,19 @@ const DataTable = ({ table }: { table: string }) => {
         </Modal>
       )}
 
-      {/* Add Modal with Image Upload */}
       {addingNew && (
         <Modal
           title="Add New Record"
           onClose={() => setAddingNew(false)}
           onSubmit={handleCreate}
+          isMobile={isMobile}
         >
           {Object.keys(newRecord).map(key => {
             const isImage = isImageField(key);
             
             return (
-              <div key={key} style={{ marginBottom: "20px" }}>
-                <label style={{ 
-                  display: "block", 
-                  marginBottom: "8px", 
-                  fontSize: "12px", 
-                  color: "#888888",
-                  fontWeight: "600",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px"
-                }}>
+              <div key={key} style={{ marginBottom: "12px" }}>
+                <label style={{ display: "block", marginBottom: "4px", fontSize: isMobile ? "10px" : "11px", color: "#888888", fontWeight: "500" }}>
                   {formatLabel(key)}
                 </label>
                 
@@ -1527,41 +1194,14 @@ const DataTable = ({ table }: { table: string }) => {
                       type="file"
                       accept="image/*"
                       onChange={(e) => handleImageUpload(e, true, key)}
-                      style={{
-                        width: "100%",
-                        padding: "10px",
-                        background: "#1a1a1a",
-                        border: "1px solid #333333",
-                        borderRadius: "10px",
-                        color: "#ffffff",
-                        fontSize: "13px",
-                        marginBottom: "10px"
-                      }}
+                      style={{ width: "100%", padding: "6px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "6px", color: "#ffffff", fontSize: isMobile ? "11px" : "12px", marginBottom: "6px" }}
                     />
                     <input
                       type="text"
                       value={newRecord[key] || ''}
                       onChange={(e) => setNewRecord({ ...newRecord, [key]: e.target.value })}
                       placeholder="Or enter image URL / emoji"
-                      style={{
-                        width: "100%",
-                        padding: "12px 14px",
-                        background: "#1a1a1a",
-                        border: "1px solid #333333",
-                        borderRadius: "10px",
-                        fontSize: "14px",
-                        color: "#ffffff",
-                        outline: "none",
-                        transition: "all 0.2s"
-                      }}
-                      onFocus={(e) => {
-                        e.target.style.borderColor = "#667eea";
-                        e.target.style.background = "#222222";
-                      }}
-                      onBlur={(e) => {
-                        e.target.style.borderColor = "#333333";
-                        e.target.style.background = "#1a1a1a";
-                      }}
+                      style={{ width: "100%", padding: "8px 10px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "6px", fontSize: isMobile ? "11px" : "12px", color: "#ffffff", outline: "none" }}
                     />
                   </div>
                 ) : (
@@ -1569,25 +1209,7 @@ const DataTable = ({ table }: { table: string }) => {
                     type="text"
                     value={newRecord[key] || ''}
                     onChange={(e) => setNewRecord({ ...newRecord, [key]: e.target.value })}
-                    style={{
-                      width: "100%",
-                      padding: "12px 14px",
-                      background: "#1a1a1a",
-                      border: "1px solid #333333",
-                      borderRadius: "10px",
-                      fontSize: "14px",
-                      color: "#ffffff",
-                      outline: "none",
-                      transition: "all 0.2s"
-                    }}
-                    onFocus={(e) => {
-                      e.target.style.borderColor = "#667eea";
-                      e.target.style.background = "#222222";
-                    }}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = "#333333";
-                      e.target.style.background = "#1a1a1a";
-                    }}
+                    style={{ width: "100%", padding: "8px 10px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "6px", fontSize: isMobile ? "11px" : "12px", color: "#ffffff", outline: "none" }}
                   />
                 )}
               </div>
@@ -1601,23 +1223,22 @@ const DataTable = ({ table }: { table: string }) => {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
-        @keyframes slideIn {
-          from { transform: translateX(100%); opacity: 0; }
-          to { transform: translateX(0); opacity: 1; }
-        }
         ::-webkit-scrollbar {
-          width: 8px;
-          height: 8px;
+          width: 6px;
+          height: 6px;
         }
         ::-webkit-scrollbar-track {
           background: #111111;
         }
         ::-webkit-scrollbar-thumb {
           background: #333333;
-          border-radius: 4px;
+          border-radius: 3px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-          background: #444444;
+        /* Mobile scroll fix */
+        @media (max-width: 768px) {
+          div[style*="overflowX: auto"] {
+            -webkit-overflow-scrolling: touch !important;
+          }
         }
       `}</style>
     </div>
@@ -1625,7 +1246,7 @@ const DataTable = ({ table }: { table: string }) => {
 };
 
 // ==================== EMAIL REPLY MODAL ====================
-const EmailReplyModal = ({ email, customerName, subject, defaultMessage, onClose, onSend }: any) => {
+const EmailReplyModal = ({ email, customerName, subject, defaultMessage, onClose, onSend, isMobile }: any) => {
   const [emailData, setEmailData] = useState({
     to: email,
     subject: subject,
@@ -1647,260 +1268,48 @@ const EmailReplyModal = ({ email, customerName, subject, defaultMessage, onClose
       display: "flex", alignItems: "center", justifyContent: "center",
       zIndex: 2000,
       backdropFilter: "blur(8px)",
-      padding: "20px"
+      padding: "16px"
     }} onClick={onClose}>
       <div style={{
         background: "#111111",
-        padding: "32px",
-        borderRadius: "20px",
-        width: "600px",
+        padding: isMobile ? "16px" : "24px",
+        borderRadius: "16px",
+        width: isMobile ? "95%" : "500px",
         maxWidth: "100%",
-        maxHeight: "90vh",
+        maxHeight: "85vh",
         overflowY: "auto",
-        border: "1px solid #222222",
-        boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)"
+        border: "1px solid #222222"
       }} onClick={(e) => e.stopPropagation()}>
         
-        <div style={{ 
-          display: "flex", 
-          justifyContent: "space-between", 
-          alignItems: "center", 
-          marginBottom: "28px",
-          paddingBottom: "20px",
-          borderBottom: "1px solid #222222"
-        }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", paddingBottom: "12px", borderBottom: "1px solid #222222" }}>
           <div>
-            <h3 style={{ 
-              margin: 0, 
-              fontSize: "22px", 
-              fontWeight: "700", 
-              color: "#ffffff",
-              letterSpacing: "-0.5px"
-            }}>
-              Reply to Email
-            </h3>
-            <p style={{
-              margin: "6px 0 0",
-              color: "#666666",
-              fontSize: "14px"
-            }}>
-              Sending to {customerName}
-            </p>
+            <h3 style={{ margin: 0, fontSize: isMobile ? "16px" : "18px", fontWeight: "600", color: "#ffffff" }}>Reply to Email</h3>
+            <p style={{ margin: "4px 0 0", color: "#666666", fontSize: isMobile ? "10px" : "11px" }}>Sending to {customerName}</p>
           </div>
-          <button 
-            onClick={onClose}
-            style={{
-              background: "#1a1a1a",
-              border: "1px solid #333333",
-              fontSize: "18px",
-              cursor: "pointer",
-              color: "#888888",
-              width: "36px",
-              height: "36px",
-              borderRadius: "10px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              transition: "all 0.2s"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#222222";
-              e.currentTarget.style.color = "#ffffff";
-              e.currentTarget.style.borderColor = "#444444";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#1a1a1a";
-              e.currentTarget.style.color = "#888888";
-              e.currentTarget.style.borderColor = "#333333";
-            }}
-          >
-            ✕
+          <button onClick={onClose} style={{ background: "#1a1a1a", border: "1px solid #333333", cursor: "pointer", color: "#888888", width: "28px", height: "28px", borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <FiX size={14} />
           </button>
         </div>
 
-        <div style={{ marginBottom: "20px" }}>
-          <label style={{ 
-            display: "block", 
-            marginBottom: "8px", 
-            fontSize: "12px", 
-            fontWeight: "600", 
-            color: "#888888",
-            textTransform: "uppercase",
-            letterSpacing: "1px"
-          }}>
-            To:
-          </label>
-          <div style={{
-            padding: "14px",
-            background: "#0a0a0a",
-            borderRadius: "12px",
-            fontSize: "14px",
-            color: "#ffffff",
-            border: "1px solid #222222",
-            fontWeight: "500"
-          }}>
-            {email}
-          </div>
+        <div style={{ marginBottom: "12px" }}>
+          <label style={{ display: "block", marginBottom: "4px", fontSize: "10px", fontWeight: "500", color: "#888888" }}>To:</label>
+          <div style={{ padding: "8px 10px", background: "#0a0a0a", borderRadius: "8px", fontSize: isMobile ? "11px" : "12px", color: "#ffffff", border: "1px solid #222222" }}>{email}</div>
         </div>
 
-        <div style={{ marginBottom: "20px" }}>
-          <label style={{ 
-            display: "block", 
-            marginBottom: "8px", 
-            fontSize: "12px", 
-            fontWeight: "600", 
-            color: "#888888",
-            textTransform: "uppercase",
-            letterSpacing: "1px"
-          }}>
-            Subject
-          </label>
-          <input
-            type="text"
-            value={emailData.subject}
-            onChange={(e) => setEmailData({...emailData, subject: e.target.value})}
-            style={{
-              width: "100%",
-              padding: "14px",
-              background: "#1a1a1a",
-              border: "1px solid #333333",
-              borderRadius: "12px",
-              fontSize: "14px",
-              color: "#ffffff",
-              outline: "none",
-              transition: "all 0.2s",
-              fontWeight: "500"
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = "#667eea";
-              e.target.style.background = "#222222";
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = "#333333";
-              e.target.style.background = "#1a1a1a";
-            }}
-          />
+        <div style={{ marginBottom: "12px" }}>
+          <label style={{ display: "block", marginBottom: "4px", fontSize: "10px", fontWeight: "500", color: "#888888" }}>Subject</label>
+          <input type="text" value={emailData.subject} onChange={(e) => setEmailData({...emailData, subject: e.target.value})} style={{ width: "100%", padding: "8px 10px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "8px", fontSize: isMobile ? "11px" : "12px", color: "#ffffff", outline: "none" }} />
         </div>
 
-        <div style={{ marginBottom: "28px" }}>
-          <label style={{ 
-            display: "block", 
-            marginBottom: "8px", 
-            fontSize: "12px", 
-            fontWeight: "600", 
-            color: "#888888",
-            textTransform: "uppercase",
-            letterSpacing: "1px"
-          }}>
-            Message
-          </label>
-          <textarea
-            rows={8}
-            value={emailData.message}
-            onChange={(e) => setEmailData({...emailData, message: e.target.value})}
-            style={{
-              width: "100%",
-              padding: "14px",
-              background: "#1a1a1a",
-              border: "1px solid #333333",
-              borderRadius: "12px",
-              fontSize: "14px",
-              color: "#ffffff",
-              outline: "none",
-              resize: "vertical",
-              fontFamily: "inherit",
-              lineHeight: "1.6",
-              fontWeight: "400"
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = "#667eea";
-              e.target.style.background = "#222222";
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = "#333333";
-              e.target.style.background = "#1a1a1a";
-            }}
-          />
+        <div style={{ marginBottom: "16px" }}>
+          <label style={{ display: "block", marginBottom: "4px", fontSize: "10px", fontWeight: "500", color: "#888888" }}>Message</label>
+          <textarea rows={isMobile ? 5 : 6} value={emailData.message} onChange={(e) => setEmailData({...emailData, message: e.target.value})} style={{ width: "100%", padding: "8px 10px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "8px", fontSize: isMobile ? "11px" : "12px", color: "#ffffff", outline: "none", resize: "vertical", fontFamily: "inherit" }} />
         </div>
 
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
-          <button 
-            onClick={onClose}
-            style={{
-              padding: "12px 24px",
-              background: "#1a1a1a",
-              border: "1px solid #333333",
-              borderRadius: "12px",
-              cursor: "pointer",
-              fontSize: "14px",
-              color: "#888888",
-              fontWeight: "600",
-              transition: "all 0.2s"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#222222";
-              e.currentTarget.style.color = "#ffffff";
-              e.currentTarget.style.borderColor = "#444444";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#1a1a1a";
-              e.currentTarget.style.color = "#888888";
-              e.currentTarget.style.borderColor = "#333333";
-            }}
-          >
-            Cancel
-          </button>
-          <button 
-            onClick={handleSubmit}
-            disabled={sending}
-            style={{
-              padding: "12px 32px",
-              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "12px",
-              cursor: sending ? "not-allowed" : "pointer",
-              fontSize: "14px",
-              fontWeight: "600",
-              opacity: sending ? 0.7 : 1,
-              transition: "all 0.2s",
-              boxShadow: "0 4px 15px rgba(102, 126, 234, 0.4)",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px"
-            }}
-            onMouseEnter={(e) => {
-              if (!sending) {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 6px 20px rgba(102, 126, 234, 0.6)";
-              }
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 4px 15px rgba(102, 126, 234, 0.4)";
-            }}
-          >
-            {sending ? (
-              <>
-                <div style={{
-                  width: "16px",
-                  height: "16px",
-                  border: "2px solid rgba(255,255,255,0.3)",
-                  borderTop: "2px solid #ffffff",
-                  borderRadius: "50%",
-                  animation: "spin 0.8s linear infinite"
-                }}/>
-                Sending...
-              </>
-            ) : (
-              <>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="22" y1="2" x2="11" y2="13"/>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
-                Send Reply
-              </>
-            )}
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+          <button onClick={onClose} style={{ padding: isMobile ? "6px 14px" : "8px 20px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "8px", cursor: "pointer", fontSize: isMobile ? "11px" : "12px", color: "#888888" }}>Cancel</button>
+          <button onClick={handleSubmit} disabled={sending} style={{ padding: isMobile ? "6px 20px" : "8px 28px", background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", color: "#ffffff", border: "none", borderRadius: "8px", cursor: sending ? "not-allowed" : "pointer", fontSize: isMobile ? "11px" : "12px", fontWeight: "500", display: "flex", alignItems: "center", gap: "6px", opacity: sending ? 0.7 : 1 }}>
+            {sending ? <>⏳ Sending...</> : <><FiSend size={12} /> Send Reply</>}
           </button>
         </div>
       </div>
@@ -1909,93 +1318,34 @@ const EmailReplyModal = ({ email, customerName, subject, defaultMessage, onClose
 };
 
 // ==================== MODAL COMPONENT ====================
-const Modal = ({ title, children, onClose, onSubmit }: any) => (
+const Modal = ({ title, children, onClose, onSubmit, isMobile }: any) => (
   <div style={{
     position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
     background: "rgba(0, 0, 0, 0.8)",
     display: "flex", alignItems: "center", justifyContent: "center",
     zIndex: 1000,
     backdropFilter: "blur(8px)",
-    padding: "20px"
+    padding: "16px"
   }} onClick={onClose}>
     <div style={{
       background: "#111111",
-      padding: "32px",
-      borderRadius: "20px",
-      width: "520px",
+      padding: isMobile ? "16px" : "24px",
+      borderRadius: "16px",
+      width: isMobile ? "95%" : "450px",
       maxWidth: "100%",
       maxHeight: "85vh",
       overflowY: "auto",
-      border: "1px solid #222222",
-      boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)"
+      border: "1px solid #222222"
     }} onClick={(e) => e.stopPropagation()}>
-      <h3 style={{ 
-        margin: "0 0 28px", 
-        fontSize: "22px", 
-        fontWeight: "700", 
-        color: "#ffffff",
-        letterSpacing: "-0.5px",
-        paddingBottom: "20px",
-        borderBottom: "1px solid #222222"
-      }}>{title}</h3>
+      <h3 style={{ margin: "0 0 16px", fontSize: isMobile ? "16px" : "18px", fontWeight: "600", color: "#ffffff", paddingBottom: "12px", borderBottom: "1px solid #222222" }}>{title}</h3>
       
-      <div style={{ maxHeight: "50vh", overflowY: "auto", paddingRight: "8px" }}>
+      <div style={{ maxHeight: "50vh", overflowY: "auto", paddingRight: "6px" }}>
         {children}
       </div>
       
-      <div style={{ 
-        marginTop: "28px", 
-        display: "flex", 
-        justifyContent: "flex-end", 
-        gap: "12px",
-        paddingTop: "20px",
-        borderTop: "1px solid #222222"
-      }}>
-        <button onClick={onClose} style={{
-          padding: "12px 24px",
-          background: "#1a1a1a",
-          border: "1px solid #333333",
-          borderRadius: "12px",
-          cursor: "pointer",
-          fontSize: "14px",
-          color: "#888888",
-          fontWeight: "600",
-          transition: "all 0.2s"
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = "#222222";
-          e.currentTarget.style.color = "#ffffff";
-          e.currentTarget.style.borderColor = "#444444";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "#1a1a1a";
-          e.currentTarget.style.color = "#888888";
-          e.currentTarget.style.borderColor = "#333333";
-        }}>
-          Cancel
-        </button>
-        <button onClick={onSubmit} style={{
-          padding: "12px 28px",
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          color: "#ffffff",
-          border: "none",
-          borderRadius: "12px",
-          cursor: "pointer",
-          fontSize: "14px",
-          fontWeight: "600",
-          transition: "all 0.2s",
-          boxShadow: "0 4px 15px rgba(102, 126, 234, 0.4)"
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = "translateY(-2px)";
-          e.currentTarget.style.boxShadow = "0 6px 20px rgba(102, 126, 234, 0.6)";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = "translateY(0)";
-          e.currentTarget.style.boxShadow = "0 4px 15px rgba(102, 126, 234, 0.4)";
-        }}>
-          Save Changes
-        </button>
+      <div style={{ marginTop: "16px", display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "12px", borderTop: "1px solid #222222" }}>
+        <button onClick={onClose} style={{ padding: isMobile ? "6px 14px" : "8px 20px", background: "#1a1a1a", border: "1px solid #333333", borderRadius: "8px", cursor: "pointer", fontSize: isMobile ? "11px" : "12px", color: "#888888" }}>Cancel</button>
+        <button onClick={onSubmit} style={{ padding: isMobile ? "6px 20px" : "8px 24px", background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", color: "#ffffff", border: "none", borderRadius: "8px", cursor: "pointer", fontSize: isMobile ? "11px" : "12px", fontWeight: "500" }}>Save</button>
       </div>
     </div>
   </div>
